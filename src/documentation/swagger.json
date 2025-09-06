@@ -1,0 +1,206 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Appointment API",
+    "version": "1.0.0",
+    "description": "API para gestionar citas en Serverless con AWS Lambda"
+  },
+  "servers": [
+    {
+      "url": "https://0fcypvytpa.execute-api.us-east-1.amazonaws.com/dev",
+      "description": "API en AWS API Gateway"
+    }
+  ],
+  "paths": {
+    "/appointments": {
+      "post": {
+        "summary": "Crea una nueva cita",
+        "description": "Programa una cita médica y la envía a procesamiento asíncrono.",
+        "tags": [
+          "Appointments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "insuredId",
+                  "scheduleId",
+                  "countryISO"
+                ],
+                "properties": {
+                  "insuredId": {
+                    "type": "string",
+                    "description": "Identificador del asegurado.",
+                    "example": "00001"
+                  },
+                  "scheduleId": {
+                    "type": "integer",
+                    "description": "Identificador del horario de la cita.",
+                    "example": 100
+                  },
+                  "countryISO": {
+                    "type": "string",
+                    "enum": [
+                      "PE",
+                      "CL"
+                    ],
+                    "description": "Código ISO del país.",
+                    "example": "PE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "La cita se está procesando.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Appointment scheduling is in progress"
+                    },
+                    "appointmentId": {
+                      "type": "string",
+                      "example": "6f22656f-6f1f-4aa6-aad7-550d314dbc27"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos en la solicitud.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Missing required fields: insuredId, scheduleId, or countryISO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error en el servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Error processing appointment request"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{insuredId}": {
+      "get": {
+        "summary": "Obtiene citas por insuredId",
+        "description": "Devuelve la lista de citas asociadas a un asegurado.",
+        "tags": [
+          "Appointments"
+        ],
+        "parameters": [
+          {
+            "name": "insuredId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador del asegurado."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de citas obtenida correctamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appointments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "insuredId": {
+                            "type": "string"
+                          },
+                          "scheduleId": {
+                            "type": "string"
+                          },
+                          "countryISO": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "CONFIRMED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el insuredId en la URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "InsuredId is required"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error al obtener las citas."
+          }
+        }
+      }
+    }
+  },
+  "components": {},
+  "tags": []
+}
